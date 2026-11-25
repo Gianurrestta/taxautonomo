@@ -8,46 +8,49 @@
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; color: #333; }
         .container {max-width: 1200px; margin: 0 auto; }
-        .top {flex: 1; display: flex; justify-content: space-between; align-items: center;}
-        .top img {height: 65px; width: auto; display: block;}
-        h1, h2 { color: #2c3e50; margin-top: 30px; }
-        .grid-impuestos { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 30px; }
-        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); text-align: center; }
-        .card-impuesto { border-top: 5px solid #3498db; }
-        .card-impuesto.irpf { border-top-color: #e67e22; }
-        .card-impuesto.rendimiento { border-top-color: #2ecc71; }
-        .monto { font-size: 32px; font-weight: bold; margin: 10px 0; color: #2c3e50; }
-        .acciones-cabecera { display: flex; gap: 15px; margin-bottom: 25px; }
-        .btn { display: inline-block; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 14px; text-align: center; border: none; cursor: pointer; }
-        .btn-principal { background: #2ecc71; }
-        .btn-principal:hover { background: #27ae60; }
-        .btn-pdf { background: #e74c3c; padding: 6px 12px; font-size: 12px; }
+        .topimg {display: flex; justify-content: center; align-items: center; margin-bottom: 10px;}
+        .topimg img {height: 75px; width: auto; display: block;}
+        .acciones-cabecera {display: flex; justify-content: center; align-items: center;}
+        h1, h3 {display: flex; justify-content: center; align-items: center; color: #2c3e50; margin-top: 20px;}
+        .grid-impuestos {display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 30px; }
+        .card {background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); text-align: center; }
+        .card-impuesto {border-top: 5px solid #3498db;}
+        .card-impuesto.irpf{ border-top-color: #e67e22;}
+        .card-impuesto.rendimiento{ border-top-color: #2ecc71;}
+        .monto {font-size: 32px; font-weight: bold; margin: 10px 0; color: #2c3e50; }
+        .acciones-cabecera {display: flex; gap: 15px; margin-bottom: 25px;}
+        .btn {display: inline-block; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 14px; text-align: center; border: none; cursor: pointer; }
+        .btn-principal {background: #2ecc71;}
+        .btn-principal:hover { background: #27ae60;}
+        .btn-pdf { background: #e74c3c; padding: 6px 12px; font-size: 12px;}
         .btn-pdf:hover { background: #c0392b; }
         .btn-ws { background: #25d366; padding: 6px 12px; font-size: 12px; }
         .btn-ws:hover { background: #128c7e; }
         .btn-convertir { background: #9b59b6; padding: 6px 12px; font-size: 12px; }
         .btn-convertir:hover { background: #8e44ad; }
-        table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 30px; }
-        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #ddd; }
+        table {display: table; width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 30px; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #ddd;}
         th { background: #34495e; color: white; }
         tr:hover { background: #f9f9f9; }
-        .badge { padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+        .badge { padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold;}
         .badge-borrador { background: #eaeded; color: #7f8c8d; }
         .badge-enviado { background: #ebf5fb; color: #2980b9; }
         .badge-aceptado { background: #e8f8f5; color: #2ecc71; }
         .badge-facturado { background: #f4ecf7; color: #8e44ad; }
         .flex-acciones { display: flex; gap: 8px; }
+        footer {text-align: center; padding: 20px; background: #2c3e50; color: white; margin-top: 8px; font-size: 12px;}
     </style>
     <link rel="stylesheet" href="{% static 'CSS/mobile.css' %}">
 </head>
 <body>
+    <div class="topimg">
+        <img src="{% static 'images/autonotax.png' %}" alt="Logo Plataforma Autónomos">
+    </div>
     <div class="container">
-        <div class="topimg">
-            <img src="{% static 'images/autonotax.png' %}" alt="Logo Plataforma Autónomos">
-        </div>
+        
         <div class="toptittle">
             <h1>Panel de Control Fiscal Inteligente</h1>
-            <p>Previsiones en tiempo real para el trimestre: <strong>{{ datos_fiscales.ejercicio }} - {{ datos_fiscales.trimestre }}</strong></p>
+            <h3>Previsiones en tiempo real para el trimestre: <strong>{{ datos_fiscales.ejercicio }} - {{ datos_fiscales.trimestre }}</strong></h3>
         </div>        
 
         <div class="acciones-cabecera">
@@ -216,9 +219,16 @@
     </div>
     <!-- BOTÓN DE CIERRE DE SESIÓN SEGURO -->
     <div style="margin-top: 40px; border-top: 1fr solid #ddd; padding-top: 20px; text-align: center;">
-        <a href="{% url 'logout_usuario' %}" class="btn" style="background: #95a5a6; padding: 10px 25px;">🔒 Cerrar Sesión de Forma Segura</a>
-        <p style="color: #7f8c8d; font-size: 12px; margin-top: 8px;">Conectado de forma hermética bajo el identificador de: <strong>{{ request.user.username }}</strong></p>
+        
+        <p style="color: #0e0e0e; font-size: 12px; margin-top: 8px;">Conectado de forma hermética bajo el identificador de: <strong>{{ request.user.username }}</strong></p>
+        <a href="{% url 'logout_usuario' %}" class="btn" style="background: #828383;; color: white;">🔒 Cerrar Sesión de Forma Segura</a>
     </div>
+
+    <footer>
+        <p>&copy; 2026 Plataforma de Autónomos Homologada. Cumplimiento regulatorio estricto AEAT.</p>
+        <p style: "margin-top: 0px;">Plataforma creada por <b>GIAN CARLO URRESTTA</b></p>
+    </footer>
+
 </body>
 </html>
 

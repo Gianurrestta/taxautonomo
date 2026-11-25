@@ -1,0 +1,121 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Despacho | {{ gestor.nombre_despacho }}</title>
+    <style>
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f1f5f9; margin: 0; padding: 20px; color: #1e293b; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header-despacho { background: #0f172a; color: white; padding: 25px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; border-bottom: 4px solid #3498db; }
+        .header-despacho img { height: 55px; width: auto; background: white; padding: 6px 12px; border-radius: 6px; }
+        .codigo-box { background: #1e293b; border: 1px dashed #38bdf8; padding: 12px 18px; border-radius: 8px; text-align: center; }
+        .codigo-valor { font-size: 20px; font-weight: bold; color: #38bdf8; letter-spacing: 1px; display: block; margin-top: 4px; }
+        .grid-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); border-top: 4px solid #3498db; text-align: center; }
+        .stat-card.green { border-top-color: #2ecc71; }
+        .stat-card.purple { border-top-color: #8b5cf6; }
+        .stat-num { font-size: 30px; font-weight: bold; color: #0f172a; margin: 8px 0; }
+        table { display: table; width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+        th { background: #1e293b; color: white; padding: 14px; text-align: left; font-size: 13px; }
+        td { padding: 14px; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+        tr:hover { background: #f8fafc; }
+        .btn-logout { background: #ef4444; color: white; padding: 8px 14px; border-radius: 5px; text-decoration: none; font-size: 13px; font-weight: bold; }
+        .btn-copy { background: #3498db; color: white; border: none; padding: 5px 10px; border-radius: 4px; font-size: 12px; cursor: pointer; margin-top: 6px; }
+    </style>
+    <link rel="stylesheet" href="{% static 'CSS/mobile.css' %}?v=3">
+</head>
+<body>
+    <div class="container">
+        <!-- CABECERA DEL DESPACHO -->
+        <div class="header-despacho">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <img src="{% static 'images/autonotax.png' %}" alt="AutonoTax">
+                <div>
+                    <h2 style="margin: 0; font-size: 22px;">🏢 {{ gestor.nombre_despacho }}</h2>
+                    <small style="color: #94a3b8;">CIF/NIF: {{ gestor.cif_nif }} {% if gestor.numero_colegiado %}| Col. {{ gestor.numero_colegiado }}{% endif %}</small>
+                </div>
+            </div>
+
+            <div class="codigo-box">
+                <small style="color: #cbd5e1; font-size: 12px;">Tu Código Exclusivo de Despacho:</small>
+                <span class="codigo-valor" id="codigo-ref">{{ gestor.codigo_referido }}</span>
+                <button type="button" class="btn-copy" onclick="copiarEnlace()">📋 Copiar Enlace de Invitación</button>
+            </div>
+
+            <div>
+                <a href="{% url 'logout_usuario' %}" class="btn-logout">🚪 Salir</a>
+            </div>
+        </div>
+
+        <!-- RESUMEN DE CARTERA Y COMISIONES -->
+        <div class="grid-stats">
+            <div class="stat-card">
+                <small style="color: #64748b; font-weight: bold;">AUTÓNOMOS VINCULADOS</small>
+                <div class="stat-num">{{ total_clientes }}</div>
+                <small style="color: #64748b;">Clientes activos bajo tu supervisión</small>
+            </div>
+            <div class="stat-card green">
+                <small style="color: #64748b; font-weight: bold;">COMISIÓN MENSUAL ESTIMADA (30%)</small>
+                <div class="stat-num" style="color: #059669;">{{ comision_mensual_estimada }} €</div>
+                <small style="color: #64748b;">Ingreso pasivo recurrente por suscripciones Pro</small>
+            </div>
+            <div class="stat-card purple">
+                <small style="color: #64748b; font-weight: bold;">CUMPLIMIENTO VERI*FACTU</small>
+                <div class="stat-num" style="color: #7c3aed;">100%</div>
+                <small style="color: #64748b;">Todos tus clientes emiten facturas homologadas</small>
+            </div>
+        </div>
+
+        <!-- TABLA MULTI-CLIENTE -->
+        <h3 style="color: #0f172a; margin-bottom: 15px;">👥 Cartera de Autónomos Supervisados</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Autónomo / Nombre Fiscal</th>
+                    <th>NIF / NIE</th>
+                    <th>Teléfono</th>
+                    <th style="text-align: right;">Base Facturada</th>
+                    <th style="text-align: right;">Gastos Deducibles</th>
+                    <th style="text-align: right;">Rendimiento Neto</th>
+                    <th style="text-align: center;">Tickets OCR</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in cartera_clientes %}
+                <tr>
+                    <td><strong>{{ item.perfil.nombre_fiscal }}</strong></td>
+                    <td>{{ item.perfil.nif_nie }}</td>
+                    <td>{{ item.perfil.telefono }}</td>
+                    <td style="text-align: right; font-weight: bold;">{{ item.facturado }} €</td>
+                    <td style="text-align: right; color: #2563eb;">-{{ item.gastos }} €</td>
+                    <td style="text-align: right; font-weight: bold; color: #059669;">{{ item.rendimiento }} €</td>
+                    <td style="text-align: center;">
+                        <span style="background: #fef3c7; color: #92400e; padding: 3px 8px; border-radius: 12px; font-size: 12px; font-weight: bold;">
+                            {{ item.num_tickets }} docs
+                        </span>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 30px; color: #64748b;">
+                        Aún no tienes autónomos vinculados a tu código <strong>{{ gestor.codigo_referido }}</strong>.<br>
+                        Comparte tu enlace de invitación con tus clientes para que aparezcan aquí automáticamente.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        function copiarEnlace() {
+            const codigo = document.getElementById('codigo-ref').innerText;
+            const enlace = window.location.origin + "/registro/?ref=" + codigo;
+            navigator.clipboard.writeText(enlace);
+            alert("✅ Enlace de invitación copiado:\n" + enlace + "\n\nEnvíaselo a tus clientes para vincularlos a tu despacho.");
+        }
+    </script>
+</body>
+</html>

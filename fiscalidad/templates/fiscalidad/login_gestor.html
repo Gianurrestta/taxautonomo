@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso Gestorías Colaboradoras | AutonoTax</title>
+    <style>
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0f172a; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; color: #1e293b; }
+        .login-card { background: white; width: 100%; max-width: 440px; padding: 35px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); border-top: 5px solid #3498db; }
+        .logo-box { text-align: center; margin-bottom: 20px; }
+        .logo-box img { height: 65px; width: auto; }
+        .badge-pro { display: inline-block; background: #eff6ff; color: #1d4ed8; font-size: 12px; font-weight: bold; padding: 4px 10px; border-radius: 20px; margin-bottom: 10px; border: 1px solid #bfdbfe; }
+        h2 { margin: 5px 0 10px 0; text-align: center; color: #0f172a; font-size: 24px; }
+        p.sub { text-align: center; color: #64748b; font-size: 14px; margin-bottom: 25px; }
+        .form-group { margin-bottom: 18px; }
+        label { display: block; font-weight: bold; margin-bottom: 6px; font-size: 14px; color: #334155; }
+        input { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-size: 15px; }
+        .btn-submit { width: 100%; background: #1e293b; color: white; border: none; padding: 14px; border-radius: 6px; font-size: 16px; font-weight: bold; cursor: pointer; transition: background 0.2s; }
+        .btn-submit:hover { background: #3498db; }
+        .error-box { background: #fef2f2; color: #dc2626; border-left: 4px solid #dc2626; padding: 12px; border-radius: 4px; margin-bottom: 20px; font-size: 14px; }
+        .links-footer { text-align: center; margin-top: 25px; font-size: 14px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 15px; }
+        .links-footer a { color: #2563eb; text-decoration: none; font-weight: bold; }
+    </style>
+    <link rel="stylesheet" href="{% static 'CSS/mobile.css' %}?v=3">
+</head>
+<body>
+    <div class="login-card">
+        <div class="logo-box">
+            <img src="{% static 'images/autonotax.png' %}" alt="AutonoTax Despachos">
+            <br>
+            <span class="badge-pro">🏢 PORTAL EXCLUSIVO DESPACHOS Y ASESORÍAS</span>
+        </div>
+
+        <h2>Acceso Gestorías</h2>
+        <p class="sub">Supervisa tus clientes autónomos y gestiona tus comisiones recurrentes.</p>
+
+        {% if error %}
+            <div class="error-box">⚠️ {{ error }}</div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>Usuario del Despacho</label>
+                <input type="text" name="username" placeholder="Ej: asesoria_valencia" required>
+            </div>
+            <div class="form-group">
+                <label>Contraseña</label>
+                <input type="password" name="password" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn-submit">Entrar al Panel Multi-Cliente →</button>
+        </form>
+
+        <div class="links-footer">
+            ¿Aún no eres despacho colaborador?<br>
+            <a href="{% url 'registro_gestor' %}">Dar de alta mi Gestoría y obtener código (30% comisión)</a>
+            <br><br>
+            <a href="/" style="color: #64748b; font-weight: normal;">← Volver a la portada principal</a>
+        </div>
+    </div>
+</body>
+</html>

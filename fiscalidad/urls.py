@@ -67,4 +67,10 @@ urlpatterns = [
     path('alta-autonomo/', views.asistente_alta_autonomo, name='asistente_alta'),
     path('perfil/configurar-logo/', views.configurar_perfil_logo, name='configurar_logo'),
     path('gastos/nuevo/', views.registrar_gasto_ocr, name='registrar_gasto_ocr'),
+
+        # Portal Exclusivo para Gestorías Colaboradoras
+    path('gestorias/login/', views.login_gestor, name='login_gestor'),
+    path('gestorias/registro/', views.registro_gestor, name='registro_gestor'),
+    path('gestorias/panel/', views.dashboard_gestor, name='dashboard_gestor'),
+
     ]

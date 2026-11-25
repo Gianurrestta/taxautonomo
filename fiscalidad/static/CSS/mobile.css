@@ -9,14 +9,16 @@ img, svg, video, canvas {
 }
 
 /* Asegurar que todas las tablas permitan deslizar con el dedo sin romper la pantalla */
-table {
-    display: block;
-    width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-}
+
 
 @media (max-width: 768px) {
+    table {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
     body {
         padding: 12px;
         font-size: 15px;
@@ -117,10 +119,13 @@ table {
     }
 
     .present img, .imgpres01 img {
+        width: auto;
         height: auto;
-        width: 100%;
-        max-width: 320px;
-        margin: 0 auto;
+        max-width: 90%;
+        max-height: 360px;
+        object-fit: contain;
+        margin: 10px auto;
+        display: block;
     }
 
     /* 4. Tarjetas de Características (.features) */
@@ -137,5 +142,137 @@ table {
     .grid-features {
         grid-template-columns: 1fr;
         gap: 20px;
+    }
+}
+/* REGLAS EXACTAS PARA EL DASHBOARD DE AUTONOTAX EN MÓVIL */
+@media (max-width: 768px) {
+    /* 1. Cabecera y Logo del Dashboard */
+    .topimg {
+        text-align: center !important;
+        margin-bottom: 10px !important;
+    }
+
+    .topimg img {
+        height: 55px !important;
+        width: auto !important;
+        margin: 0 auto !important;
+        display: inline-block !important;
+    }
+
+    .toptittle {
+        text-align: center !important;
+    }
+
+    .toptittle h1 {
+        margin-top: 10px !important;
+        font-size: 22px !important;
+    }
+
+    /* 2. Botones principales de acción arriba */
+    .acciones-cabecera {
+        flex-direction: column !important;
+        gap: 10px !important;
+    }
+
+    .acciones-cabecera .btn {
+        width: 100% !important;
+        padding: 14px !important;
+        font-size: 15px !important;
+    }
+
+    /* 3. Las 3 tarjetas de Impuestos (Modelo 303, 130 y Rendimiento) */
+    .grid-impuestos {
+        grid-template-columns: 1fr !important;
+        gap: 15px !important;
+    }
+
+    .monto {
+        font-size: 28px !important;
+    }
+
+    /* 4. Tablas deslizables y botones compactos dentro de filas */
+    table th, table td {
+        padding: 10px 8px !important;
+        font-size: 13px !important;
+        white-space: nowrap !important;
+    }
+
+    .flex-acciones {
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        gap: 6px !important;
+    }
+
+    /* Evitar que los botones dentro de tablas ocupen el 100% de ancho */
+    table .btn, .btn-pdf, .btn-ws, .btn-convertir {
+        width: auto !important;
+        padding: 6px 10px !important;
+        font-size: 12px !important;
+        margin-bottom: 0 !important;
+        display: inline-block !important;
+    }
+}
+
+/* ADAPTACIÓN MÓVIL PARA CREAR PRESUPUESTO (CREAR_COTIZACION.HTML) */
+@media (max-width: 768px) {
+    /* 1. Asegurar tamaño de letra legible en todo el formulario */
+    .form-container, form {
+        font-size: 16px !important;
+    }
+
+    label {
+        font-size: 15px !important;
+        margin-bottom: 6px !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .etiqueta-movil {
+        display: block !important;
+        font-weight: bold !important;
+        font-size: 14px !important;
+        color: #1e293b !important;
+        margin-bottom: 2px !important;
+        margin-top: 6px !important;
+    }
+}
+
+    /* ADAPTACIÓN MÓVIL PARA LÍNEAS DE PRESUPUESTO (#contenedor-lineas) */
+@media (max-width: 768px) {
+    #contenedor-lineas {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 15px !important;
+    }
+
+    .linea-item {
+        display: flex !important;
+        flex-direction: column !important;
+        background: #f8fafc !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 8px !important;
+        padding: 15px !important;
+        gap: 10px !important;
+        width: 100% !important;
+    }
+
+    .linea-item input {
+        width: 100% !important;
+        max-width: 100% !important;
+        font-size: 16px !important;
+        padding: 15px !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    .linea-item .btn-del {
+        width: 100% !important;
+        background: #fee2e2 !important;
+        color: #dc2626 !important;
+        border: 1px solid #fca5a5 !important;
+        padding: 10px !important;
+        font-weight: bold !important;
+        font-size: 14px !important;
+        margin-top: 4px !important;
     }
 }

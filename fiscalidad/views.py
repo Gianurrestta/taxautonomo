@@ -23,7 +23,7 @@ from reportlab.graphics.barcode.qr import QrCode
 from reportlab.graphics.shapes import Drawing
 
 # Importaciones de tu propia aplicación relacional CRM
-from .models import PerfilAutonomo, FacturaEmitida, GastoRecibido, Cotizacion, LineaCotizacion, Cliente
+from .models import PerfilAutonomo, PerfilGestor, FacturaEmitida, GastoRecibido, Cotizacion, LineaCotizacion, Cliente
 from .validators import validar_documento_espanol
 
 # importacion de fotos de gastos (facturas y ticketes)
@@ -369,11 +369,16 @@ def login_usuario(request):
     return render(request, 'fiscalidad/login.html', {'error': error})
 
 def registro_autonomo(request):
+    
+
     """Automatiza el registro completo generando los códigos aleatorios obligatorios de identidad"""
     if request.user.is_authenticated:
         return redirect('dashboard_fiscal')
         
     error = None
+
+    codigo_ref = request.GET.get('ref', '').strip().upper()
+    
     if request.method == 'POST':
         u = request.POST.get('username', '').strip()
         em = request.POST.get('email', '').strip()
@@ -399,17 +404,19 @@ def registro_autonomo(request):
             # MATEMÁTICA PURA DE SEGURIDAD: Generamos dos códigos secretos de 6 dígitos independientes
             cod_email = f"{random.randint(100000, 999999)}"
             cod_sms = f"{random.randint(100000, 999999)}"
-            
+         
             perfil = PerfilAutonomo.objects.create(
                 user=nuevo_user,
                 nif_nie=nif,
                 nombre_fiscal=nf,
                 domicilio_fiscal=df,
-                telefono=tel, # <--- SINCRO: Guarda la variable tel en la columna de la base de datos
+                telefono=tel, 
                 cuenta_verificada=False,
                 codigo_verificacion_email=cod_email,
                 codigo_verificacion_sms=cod_sms,
                 logo=logo_subido,
+                gestor_obj = PerfilGestor.objects.filter(codigo_referido=codigo_ref).first() if codigo_ref else None
+
             )
             
             # SIMULACIÓN TÉCNICA: Despachamos las alertas directamente hacia tu terminal de comandos
@@ -426,7 +433,7 @@ def registro_autonomo(request):
 
 def logout_usuario(request):
     logout(request)
-    return redirect('login_usuario')
+    return redirect('/')
 
 @login_required
 def verificar_cuenta_view(request):
@@ -921,4 +928,93 @@ def registrar_gasto_ocr(request):
         'datos_ocr': datos_ocr,
         'gastos_recientes': gastos_recientes
     })
+
+def login_gestor(request):
+    """Acceso exclusivo para Gestorías y Despachos Colaboradores"""
+    error = None
+    if request.method == 'POST':
+        usuario = request.POST.get('username', '').strip()
+        clave = request.POST.get('password', '')
+        user = authenticate(request, username=usuario, password=clave)
+
+        if user is not None:
+            if hasattr(user, 'perfil_gestor'):
+                login(request, user)
+                return redirect('dashboard_gestor')
+            else:
+                error = "Esta cuenta pertenece a un Autónomo. Por favor, usa el 'Acceso Clientes' en la portada."
+        else:
+            error = "Usuario o contraseña incorrectos."
+
+    return render(request, 'fiscalidad/login_gestor.html', {'error': error})
+
+
+def registro_gestor(request):
+    """Alta de nueva Gestoría Colaboradora con generación automática de código de referido"""
+    error = None
+    if request.method == 'POST':
+        u = request.POST.get('username', '').strip()
+        em = request.POST.get('email', '').strip()
+        p = request.POST.get('password', '')
+        despacho = request.POST.get('nombre_despacho', '').strip()
+        cif = request.POST.get('cif_nif', '').strip().upper()
+        colegiado = request.POST.get('numero_colegiado', '').strip()
+        tel = request.POST.get('telefono', '').strip()
+        iban = request.POST.get('iban_comisiones', '').strip().upper()
+
+        if User.objects.filter(username=u).exists():
+            error = "Ese nombre de usuario ya está en uso."
+        elif PerfilGestor.objects.filter(cif_nif=cif).exists():
+            error = "Ya existe una gestoría registrada con ese CIF/NIF."
+        else:
+            nuevo_user = User.objects.create_user(username=u, email=em, password=p)
+            # Generamos un código único limpio basado en las primeras letras del despacho + número
+            prefijo = ''.join(c for c in despacho.upper() if c.isalnum())[:8] or "GESTOR"
+            codigo_unico = f"{prefijo}-{random.randint(100, 999)}"
+
+            PerfilGestor.objects.create(
+                user=nuevo_user,
+                nombre_despacho=despacho,
+                cif_nif=cif,
+                numero_colegiado=colegiado,
+                telefono=tel,
+                iban_comisiones=iban,
+                codigo_referido=codigo_unico
+            )
+            login(request, nuevo_user)
+            return redirect('dashboard_gestor')
+
+    return render(request, 'fiscalidad/registro_gestor.html', {'error': error})
+
+
+@login_required
+def dashboard_gestor(request):
+    """Panel exclusivo multi-cliente para Gestorías Colaboradoras"""
+    gestor = get_object_or_404(PerfilGestor, user=request.user)
+    clientes = PerfilAutonomo.objects.filter(gestor_asignado=gestor).order_by('nombre_fiscal')
+
+    # Cálculo de comisiones recurrentes (ej. 30% sobre Plan Pro de 14,99€ = 4,50€/mes por cliente activo)
+    total_clientes = clientes.count()
+    comision_mensual_estimada = (Decimal(total_clientes) * Decimal('14.99') * gestor.porcentaje_comision).quantize(Decimal('0.01'))
+
+    # Enriquecemos cada cliente con su resumen rápido de facturación y gastos
+    cartera_clientes = []
+    for c in clientes:
+        total_facturado = sum((f.base_imponible for f in FacturaEmitida.objects.filter(autonomo=c)), Decimal('0.00'))
+        total_gastos = sum((g.gasto_deducible_irpf for g in GastoRecibido.objects.filter(autonomo=c)), Decimal('0.00'))
+        cartera_clientes.append({
+            'perfil': c,
+            'facturado': total_facturado,
+            'gastos': total_gastos,
+            'rendimiento': total_facturado - total_gastos,
+            'num_tickets': GastoRecibido.objects.filter(autonomo=c).count()
+        })
+
+    return render(request, 'fiscalidad/dashboard_gestor.html', {
+        'gestor': gestor,
+        'cartera_clientes': cartera_clientes,
+        'total_clientes': total_clientes,
+        'comision_mensual_estimada': comision_mensual_estimada,
+    })
+   
 

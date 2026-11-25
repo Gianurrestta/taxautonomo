@@ -7,6 +7,21 @@ from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 
 
+class PerfilGestor(models.Model):
+    """Perfil exclusivo para Gestorías y Asesorías Colaboradoras de AutonoTax"""
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='perfil_gestor')
+    nombre_despacho = models.CharField(max_length=150)
+    cif_nif = models.CharField(max_length=20, unique=True)
+    numero_colegiado = models.CharField(max_length=50, blank=True, null=True)
+    telefono = models.CharField(max_length=20)
+    iban_comisiones = models.CharField(max_length=34, blank=True, null=True, help_text="IBAN para liquidación de comisiones")
+    codigo_referido = models.CharField(max_length=30, unique=True, help_text="Código único para vincular clientes (ej: GESTORIA-VLC)")
+    porcentaje_comision = models.DecimalField(max_digits=4, decimal_places=2, default=Decimal('0.30'), help_text="0.30 = 30% de comisión recurrente")
+    fecha_alta = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.nombre_despacho} ({self.codigo_referido})"
+
 class PerfilAutonomo(models.Model):
     """Información fiscal y mercantil obligatoria del autónomo emisor con candado de verificación"""
     REGIMENES = [
@@ -26,6 +41,16 @@ class PerfilAutonomo(models.Model):
     cuenta_verificada = models.BooleanField(default=False, help_text="Habilita o congela el acceso al Dashboard")
     codigo_verificacion_email = models.CharField(max_length=6, blank=True, null=True)
     codigo_verificacion_sms = models.CharField(max_length=6, blank=True, null=True)
+
+    gestor_asignado = models.ForeignKey(
+        PerfilGestor,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='clientes_autonomos',
+        help_text="Gestoría colaboradora que asesora a este autónomo"
+    )
+
 
     def obtener_siguiente_numero_factura(self, tipo_serie='ORDINARIA') -> str:
         año_actual = datetime.date.today().year
