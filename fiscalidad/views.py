@@ -1,3 +1,4 @@
+import csv
 import datetime
 from decimal import Decimal
 import urllib.parse
@@ -23,7 +24,7 @@ from reportlab.graphics.barcode.qr import QrCode
 from reportlab.graphics.shapes import Drawing
 
 # Importaciones de tu propia aplicación relacional CRM
-from .models import PerfilAutonomo, PerfilGestor, FacturaEmitida, GastoRecibido, Cotizacion, LineaCotizacion, Cliente
+from .models import PerfilAutonomo, PerfilGestor, GestorEmpleado, NotaSupervision, Cotizacion, LineaCotizacion, FacturaEmitida, GastoRecibido, Cliente
 from .validators import validar_documento_espanol
 
 # importacion de fotos de gastos (facturas y ticketes)
@@ -405,6 +406,8 @@ def registro_autonomo(request):
             cod_email = f"{random.randint(100000, 999999)}"
             cod_sms = f"{random.randint(100000, 999999)}"
          
+            gestor_obj = PerfilGestor.objects.filter(codigo_referido=codigo_ref).first() if codigo_ref else None
+            
             perfil = PerfilAutonomo.objects.create(
                 user=nuevo_user,
                 nif_nie=nif,
@@ -415,7 +418,7 @@ def registro_autonomo(request):
                 codigo_verificacion_email=cod_email,
                 codigo_verificacion_sms=cod_sms,
                 logo=logo_subido,
-                gestor_obj = PerfilGestor.objects.filter(codigo_referido=codigo_ref).first() if codigo_ref else None
+                gestor_asignado=gestor_obj,
 
             )
             
@@ -433,7 +436,9 @@ def registro_autonomo(request):
 
 def logout_usuario(request):
     logout(request)
+    request.session.flush()
     return redirect('/')
+
 
 @login_required
 def verificar_cuenta_view(request):
@@ -930,7 +935,7 @@ def registrar_gasto_ocr(request):
     })
 
 def login_gestor(request):
-    """Acceso exclusivo para Gestorías y Despachos Colaboradores"""
+    """Acceso inteligente: dirige al Director de Gestoría o al Gestor Empleado según su rol"""
     error = None
     if request.method == 'POST':
         usuario = request.POST.get('username', '').strip()
@@ -941,12 +946,107 @@ def login_gestor(request):
             if hasattr(user, 'perfil_gestor'):
                 login(request, user)
                 return redirect('dashboard_gestor')
+            elif hasattr(user, 'gestor_empleado'):
+                login(request, user)
+                return redirect('dashboard_asesor')
             else:
-                error = "Esta cuenta pertenece a un Autónomo. Por favor, usa el 'Acceso Clientes' en la portada."
+                error = "Esta cuenta pertenece a un Autónomo. Usa el 'Acceso Clientes' en la portada."
         else:
             error = "Usuario o contraseña incorrectos."
 
     return render(request, 'fiscalidad/login_gestor.html', {'error': error})
+
+
+@login_required
+def crear_gestor_empleado(request):
+    """Permite al Director de la Gestoría dar de alta a un gestor interno en su despacho"""
+    gestoria = get_object_or_404(PerfilGestor, user=request.user)
+    if request.method == 'POST':
+        nombre = request.POST.get('nombre_completo', '').strip()
+        especialidad = request.POST.get('especialidad', 'Fiscal y Contable').strip()
+        username = request.POST.get('username', '').strip()
+        email = request.POST.get('email', '').strip()
+        password = request.POST.get('password', '')
+
+        if not User.objects.filter(username=username).exists():
+            nuevo_user = User.objects.create_user(username=username, email=email, password=password)
+            GestorEmpleado.objects.create(
+                user=nuevo_user,
+                gestoria=gestoria,
+                nombre_completo=nombre,
+                especialidad=especialidad
+            )
+    return redirect('dashboard_gestor')
+
+
+@login_required
+def asignar_cliente_a_gestor(request, autonomo_id):
+    """Permite al Director de la Gestoría asignar o reasignar un cliente a uno de sus gestores"""
+    gestoria = get_object_or_404(PerfilGestor, user=request.user)
+    cliente = get_object_or_404(PerfilAutonomo, id=autonomo_id, gestor_asignado=gestoria)
+
+    if request.method == 'POST':
+        empleado_id = request.POST.get('empleado_id')
+        if empleado_id:
+            empleado = get_object_or_404(GestorEmpleado, id=empleado_id, gestoria=gestoria)
+            cliente.gestor_empleado_asignado = empleado
+        else:
+            cliente.gestor_empleado_asignado = None
+        cliente.save()
+
+    return redirect('dashboard_gestor')
+
+
+@login_required
+def enviar_recomendacion_autonomo(request, autonomo_id):
+    """Permite tanto al Director como al Gestor Asignado enviar una nota de corrección al autónomo"""
+    cliente = get_object_or_404(PerfilAutonomo, id=autonomo_id)
+    mensaje = request.POST.get('mensaje', '').strip()
+
+    if request.method == 'POST' and mensaje:
+        if hasattr(request.user, 'perfil_gestor') and cliente.gestor_asignado == request.user.perfil_gestor:
+            NotaSupervision.objects.create(
+                autonomo=cliente,
+                autor_nombre=request.user.perfil_gestor.nombre_despacho,
+                rol_autor="Dirección de Gestoría",
+                mensaje=mensaje
+            )
+            return redirect('dashboard_gestor')
+        elif hasattr(request.user, 'gestor_empleado') and cliente.gestor_empleado_asignado == request.user.gestor_empleado:
+            NotaSupervision.objects.create(
+                autonomo=cliente,
+                autor_nombre=request.user.gestor_empleado.nombre_completo,
+                rol_autor="Tu Gestor Asignado",
+                mensaje=mensaje
+            )
+            return redirect('dashboard_asesor')
+
+    return redirect('/')
+
+
+@login_required
+def dashboard_asesor(request):
+    """Panel exclusivo para un Gestor Empleado: solo ve los clientes que le fueron asignados"""
+    empleado = get_object_or_404(GestorEmpleado, user=request.user)
+    clientes = PerfilAutonomo.objects.filter(gestor_empleado_asignado=empleado).order_by('nombre_fiscal')
+
+    cartera_asignada = []
+    for c in clientes:
+        total_facturado = sum((f.base_imponible for f in FacturaEmitida.objects.filter(autonomo=c)), Decimal('0.00'))
+        total_gastos = sum((g.gasto_deducible_irpf for g in GastoRecibido.objects.filter(autonomo=c)), Decimal('0.00'))
+        cartera_asignada.append({
+            'perfil': c,
+            'facturado': total_facturado,
+            'gastos': total_gastos,
+            'rendimiento': total_facturado - total_gastos,
+            'num_tickets': GastoRecibido.objects.filter(autonomo=c).count()
+        })
+
+    return render(request, 'fiscalidad/dashboard_asesor.html', {
+        'empleado': empleado,
+        'gestoria': empleado.gestoria,
+        'cartera_asignada': cartera_asignada,
+    })
 
 
 def registro_gestor(request):
@@ -992,6 +1092,7 @@ def dashboard_gestor(request):
     """Panel exclusivo multi-cliente para Gestorías Colaboradoras"""
     gestor = get_object_or_404(PerfilGestor, user=request.user)
     clientes = PerfilAutonomo.objects.filter(gestor_asignado=gestor).order_by('nombre_fiscal')
+    equipo_gestores = GestorEmpleado.objects.filter(gestoria=gestor).order_by('nombre_completo')
 
     # Cálculo de comisiones recurrentes (ej. 30% sobre Plan Pro de 14,99€ = 4,50€/mes por cliente activo)
     total_clientes = clientes.count()
@@ -1015,6 +1116,106 @@ def dashboard_gestor(request):
         'cartera_clientes': cartera_clientes,
         'total_clientes': total_clientes,
         'comision_mensual_estimada': comision_mensual_estimada,
+        'equipo_gestores': equipo_gestores,
     })
+
+
+@login_required
+def exportar_contabilidad_cliente(request, autonomo_id):
+    """
+    Genera un archivo CSV/Excel con los Libros Registro Oficiales (Ingresos y Gastos)
+    compatible con los importadores de a3ASESOR, Sage Despachos y ContaSOL.
+    """
+    gestor = get_object_or_404(PerfilGestor, user=request.user)
+    cliente = get_object_or_404(PerfilAutonomo, id=autonomo_id, gestor_asignado=gestor)
+
+    response = HttpResponse(content_type='text/csv; charset=utf-8-sig')
+    nombre_archivo = f"Contabilidad_{cliente.nif_nie}_{datetime.date.today().strftime('%Y%m%d')}.csv"
+    response['Content-Disposition'] = f'attachment; filename="{nombre_archivo}"'
+
+    # Usamos punto y coma (;) que es el separador estándar de Excel y programas contables en España
+    writer = csv.writer(response, delimiter=';')
+
+    # Cabecera estándar compatible con mapeo de a3ASESOR / Sage / ContaSOL
+    writer.writerow([
+        'TIPO_LIBRO', 'FECHA', 'NUM_FACTURA', 'NIF_TERCERO', 'NOMBRE_TERCERO',
+        'CONCEPTO', 'BASE_IMPONIBLE', 'PCT_IVA', 'CUOTA_IVA_DEDUCIBLE_O_REP',
+        'BASE_IRPF_DEDUCIBLE', 'TOTAL_DOCUMENTO', 'HUELLA_VERIFACTU'
+    ])
+
+    # 1. Volcar Libro de Facturas Expedidas (Ingresos)
+    for f in FacturaEmitida.objects.filter(autonomo=cliente).order_by('fecha_emision'):
+        writer.writerow([
+            'EXPEDIDA (INGRESO)',
+            f.fecha_emision.strftime('%d/%m/%Y'),
+            f.numero_factura,
+            f.cliente_nif,
+            f.cliente_nombre,
+            f.concepto,
+            f"{f.base_imponible:.2f}".replace('.', ','),
+            '21,00',
+            f"{f.cuota_iva:.2f}".replace('.', ','),
+            f"{f.base_imponible:.2f}".replace('.', ','),
+            f"{f.total_factura:.2f}".replace('.', ','),
+            f.huella_hash
+        ])
+
+    # 2. Volcar Libro de Facturas Recibidas y Tickets (Gastos)
+    for g in GastoRecibido.objects.filter(autonomo=cliente).order_by('fecha_gasto'):
+        pct_iva_str = f"{(g.porcentaje_iva * 100):.2f}".replace('.', ',')
+        writer.writerow([
+            f'RECIBIDA ({g.tipo_documento})',
+            g.fecha_gasto.strftime('%d/%m/%Y'),
+            g.numero_factura_recibida or 'S/N',
+            g.proveedor_nif or '',
+            g.proveedor_nombre,
+            g.concepto,
+            f"{g.base_imponible:.2f}".replace('.', ','),
+            pct_iva_str,
+            f"{g.iva_deducible:.2f}".replace('.', ','),
+            f"{g.gasto_deducible_irpf:.2f}".replace('.', ','),
+            f"{g.total_gasto:.2f}".replace('.', ','),
+            'JUSTIFICANTE_OCR'
+        ])
+
+    return response
+
+@login_required
+def exportar_cartera_completa(request):
+    """Exporta en un único CSV/Excel los movimientos de todos los autónomos vinculados al despacho"""
+    gestor = get_object_or_404(PerfilGestor, user=request.user)
+    clientes = PerfilAutonomo.objects.filter(gestor_asignado=gestor)
+
+    response = HttpResponse(content_type='text/csv; charset=utf-8-sig')
+    nombre_archivo = f"Cartera_Completa_{gestor.codigo_referido}_{datetime.date.today().strftime('%Y%m%d')}.csv"
+    response['Content-Disposition'] = f'attachment; filename="{nombre_archivo}"'
+
+    writer = csv.writer(response, delimiter=';')
+    writer.writerow([
+        'NIF_AUTONOMO', 'NOMBRE_AUTONOMO', 'TIPO_LIBRO', 'FECHA', 'NUM_FACTURA',
+        'NIF_TERCERO', 'NOMBRE_TERCERO', 'BASE_IMPONIBLE', 'CUOTA_IVA', 'TOTAL_DOCUMENTO'
+    ])
+
+    for c in clientes:
+        for f in FacturaEmitida.objects.filter(autonomo=c):
+            writer.writerow([
+                c.nif_nie, c.nombre_fiscal, 'EXPEDIDA', f.fecha_emision.strftime('%d/%m/%Y'),
+                f.numero_factura, f.cliente_nif, f.cliente_nombre,
+                f"{f.base_imponible:.2f}".replace('.', ','),
+                f"{f.cuota_iva:.2f}".replace('.', ','),
+                f"{f.total_factura:.2f}".replace('.', ',')
+            ])
+        for g in GastoRecibido.objects.filter(autonomo=c):
+            writer.writerow([
+                c.nif_nie, c.nombre_fiscal, f'RECIBIDA ({g.tipo_documento})', g.fecha_gasto.strftime('%d/%m/%Y'),
+                g.numero_factura_recibida or 'S/N', g.proveedor_nif or '', g.proveedor_nombre,
+                f"{g.base_imponible:.2f}".replace('.', ','),
+                f"{g.iva_deducible:.2f}".replace('.', ','),
+                f"{g.total_gasto:.2f}".replace('.', ',')
+            ])
+
+    return response
+
+
    
 

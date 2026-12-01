@@ -72,5 +72,13 @@ urlpatterns = [
     path('gestorias/login/', views.login_gestor, name='login_gestor'),
     path('gestorias/registro/', views.registro_gestor, name='registro_gestor'),
     path('gestorias/panel/', views.dashboard_gestor, name='dashboard_gestor'),
+    path('gestorias/exportar/<int:autonomo_id>/', views.exportar_contabilidad_cliente, name='exportar_contabilidad_cliente'),
+    path('gestorias/exportar-todo/', views.exportar_cartera_completa, name='exportar_cartera_completa'),
+
+        # Gestión de Equipo Interno y Supervisión de Gestorías
+    path('gestorias/equipo/crear/', views.crear_gestor_empleado, name='crear_gestor_empleado'),
+    path('gestorias/asignar/<int:autonomo_id>/', views.asignar_cliente_a_gestor, name='asignar_cliente_a_gestor'),
+    path('gestorias/recomendar/<int:autonomo_id>/', views.enviar_recomendacion_autonomo, name='enviar_recomendacion_autonomo'),
+    path('gestorias/asesor/panel/', views.dashboard_asesor, name='dashboard_asesor'),
 
     ]

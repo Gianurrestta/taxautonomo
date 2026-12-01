@@ -22,6 +22,20 @@ class PerfilGestor(models.Model):
     def __str__(self):
         return f"{self.nombre_despacho} ({self.codigo_referido})"
 
+
+class GestorEmpleado(models.Model):
+    """Asesor individual que trabaja dentro de una Gestoría afiliada"""
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='gestor_empleado')
+    gestoria = models.ForeignKey(PerfilGestor, on_delete=models.CASCADE, related_name='equipo_gestores')
+    nombre_completo = models.CharField(max_length=150)
+    especialidad = models.CharField(max_length=100, default="Fiscal y Contable", blank=True)
+    activo = models.BooleanField(default=True)
+    fecha_alta = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.nombre_completo} ({self.gestoria.nombre_despacho})"
+
+
 class PerfilAutonomo(models.Model):
     """Información fiscal y mercantil obligatoria del autónomo emisor con candado de verificación"""
     REGIMENES = [
@@ -51,6 +65,14 @@ class PerfilAutonomo(models.Model):
         help_text="Gestoría colaboradora que asesora a este autónomo"
     )
 
+    gestor_empleado_asignado = models.ForeignKey(
+        GestorEmpleado,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='cartera_asignada',
+        help_text="Asesor específico dentro de la gestoría que supervisa a este cliente"
+    )
 
     def obtener_siguiente_numero_factura(self, tipo_serie='ORDINARIA') -> str:
         año_actual = datetime.date.today().year
@@ -76,6 +98,20 @@ class PerfilAutonomo(models.Model):
 
     def __str__(self):
         return f"{self.nombre_fiscal} ({self.nif_nie})"
+    
+
+class NotaSupervision(models.Model):
+    """Canal de comunicación y recomendaciones desde el Gestor hacia el Autónomo"""
+    autonomo = models.ForeignKey(PerfilAutonomo, on_delete=models.CASCADE, related_name='notas_gestor')
+    autor_nombre = models.CharField(max_length=150)
+    rol_autor = models.CharField(max_length=50, default="Gestor Asignado")
+    mensaje = models.TextField()
+    leido_por_autonomo = models.BooleanField(default=False)
+    fecha_creacion = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Aviso para {self.autonomo.nombre_fiscal} - {self.fecha_creacion.strftime('%d/%m/%Y')}"
+
 
 class Cliente(models.Model):
     """MÓDULO 1: Directorio y Base de Datos CRM de Clientes del Autónomo"""
