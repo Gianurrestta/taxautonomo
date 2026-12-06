@@ -5,7 +5,11 @@ import urllib.parse
 import random
 import string
 import os
+import json
+from django.http import JsonResponse
 
+from .traductor_llm import procesar_chat_expediente
+from .reglamento_aeat import generar_expediente_oficial_alta
 
 # Importaciones nativas de Django
 from django.shortcuts import render, redirect, get_object_or_404
@@ -29,6 +33,47 @@ from .validators import validar_documento_espanol
 
 # importacion de fotos de gastos (facturas y ticketes)
 from .ocr_gastos import procesar_justificante_gasto
+
+
+def asesor_ia_alta(request):
+    """Página dedicada del Asesor Fiscal IA para orientar antes del alta en 5 pasos"""
+    return render(request, 'fiscalidad/asesor_ia_alta.html')
+
+
+def api_chat_asesor_alta(request):
+    """Endpoint AJAX que guarda el progreso en sesión y ejecuta el motor Python"""
+    if request.method == 'POST':
+        try:
+            data = json.loads(request.body)
+            historial = data.get('historial', [])
+            expediente = request.session.get('expediente_alta', {})
+
+            resultado = procesar_chat_expediente(historial, expediente)
+            request.session['expediente_alta'] = resultado['expediente']
+            request.session.modified = True
+
+            return JsonResponse({
+                'ok': True,
+                'respuesta': resultado['respuesta'],
+                'completado': resultado.get('completado', False),
+            })
+        except Exception as e:
+            return JsonResponse({'ok': False, 'error': str(e)}, status=400)
+    return JsonResponse({'ok': False, 'error': 'Método no permitido'}, status=405)
+
+
+def revisar_borrador_alta(request):
+    """Pantalla final donde el cliente revisa su Modelo 036 y RETA ya rellenados por Python"""
+    datos_sesion = request.session.get('expediente_alta', {})
+    if not datos_sesion:
+        return redirect('asesor_ia_alta')
+
+    expediente_oficial = generar_expediente_oficial_alta(datos_sesion)
+    return render(request, 'fiscalidad/revisar_borrador_alta.html', {
+        'expediente': expediente_oficial,
+        'datos_crudos': datos_sesion,
+    })
+
 
 def landing_page(request):
     """Muestra la Landing Page de presentación comercial de la plataforma"""
@@ -369,8 +414,7 @@ def login_usuario(request):
             error = "Usuario o contraseña incorrectos."
     return render(request, 'fiscalidad/login.html', {'error': error})
 
-def registro_autonomo(request):
-    
+def registro_autonomo(request):    
 
     """Automatiza el registro completo generando los códigos aleatorios obligatorios de identidad"""
     if request.user.is_authenticated:
@@ -406,7 +450,9 @@ def registro_autonomo(request):
             cod_email = f"{random.randint(100000, 999999)}"
             cod_sms = f"{random.randint(100000, 999999)}"
          
-            gestor_obj = PerfilGestor.objects.filter(codigo_referido=codigo_ref).first() if codigo_ref else None
+            gestor_obj = PerfilGestor.objects.filter(codigo_referido=codigo_ref)
+            if gestor_obj and gestor_obj.cuentas_disponibles <= 0:
+                gestor_obj = None
             
             perfil = PerfilAutonomo.objects.create(
                 user=nuevo_user,
@@ -1060,7 +1106,6 @@ def registro_gestor(request):
         cif = request.POST.get('cif_nif', '').strip().upper()
         colegiado = request.POST.get('numero_colegiado', '').strip()
         tel = request.POST.get('telefono', '').strip()
-        iban = request.POST.get('iban_comisiones', '').strip().upper()
 
         if User.objects.filter(username=u).exists():
             error = "Ese nombre de usuario ya está en uso."
@@ -1078,7 +1123,6 @@ def registro_gestor(request):
                 cif_nif=cif,
                 numero_colegiado=colegiado,
                 telefono=tel,
-                iban_comisiones=iban,
                 codigo_referido=codigo_unico
             )
             login(request, nuevo_user)
@@ -1094,11 +1138,10 @@ def dashboard_gestor(request):
     clientes = PerfilAutonomo.objects.filter(gestor_asignado=gestor).order_by('nombre_fiscal')
     equipo_gestores = GestorEmpleado.objects.filter(gestoria=gestor).order_by('nombre_completo')
 
-    # Cálculo de comisiones recurrentes (ej. 30% sobre Plan Pro de 14,99€ = 4,50€/mes por cliente activo)
     total_clientes = clientes.count()
-    comision_mensual_estimada = (Decimal(total_clientes) * Decimal('14.99') * gestor.porcentaje_comision).quantize(Decimal('0.01'))
+    cupo_total = gestor.cupo_total_cuentas
+    cuentas_disponibles = gestor.cuentas_disponibles
 
-    # Enriquecemos cada cliente con su resumen rápido de facturación y gastos
     cartera_clientes = []
     for c in clientes:
         total_facturado = sum((f.base_imponible for f in FacturaEmitida.objects.filter(autonomo=c)), Decimal('0.00'))
@@ -1115,7 +1158,8 @@ def dashboard_gestor(request):
         'gestor': gestor,
         'cartera_clientes': cartera_clientes,
         'total_clientes': total_clientes,
-        'comision_mensual_estimada': comision_mensual_estimada,
+        'cupo_total': cupo_total,
+        'cuentas_disponibles': cuentas_disponibles,
         'equipo_gestores': equipo_gestores,
     })
 

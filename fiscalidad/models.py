@@ -14,13 +14,25 @@ class PerfilGestor(models.Model):
     cif_nif = models.CharField(max_length=20, unique=True)
     numero_colegiado = models.CharField(max_length=50, blank=True, null=True)
     telefono = models.CharField(max_length=20)
-    iban_comisiones = models.CharField(max_length=34, blank=True, null=True, help_text="IBAN para liquidación de comisiones")
-    codigo_referido = models.CharField(max_length=30, unique=True, help_text="Código único para vincular clientes (ej: GESTORIA-VLC)")
-    porcentaje_comision = models.DecimalField(max_digits=4, decimal_places=2, default=Decimal('0.30'), help_text="0.30 = 30% de comisión recurrente")
+    codigo_referido = models.CharField(max_length=30, unique=True, help_text="Código único para vincular clientes")
+
+    # Control de Paquete y Cupos de Licencias
+    plan_nombre = models.CharField(max_length=60, default="Paquete Starter (10 + 1 Gratis)")
+    cuentas_pagadas = models.PositiveIntegerField(default=10, help_text="Licencias contratadas a 17€/mes")
+    cuentas_gratis = models.PositiveIntegerField(default=1, help_text="Licencias incluidas sin coste en el paquete")
     fecha_alta = models.DateTimeField(auto_now_add=True)
 
+    @property
+    def cupo_total_cuentas(self):
+        return self.cuentas_pagadas + self.cuentas_gratis
+
+    @property
+    def cuentas_disponibles(self):
+        usadas = self.clientes_autonomos.count()
+        return max(0, self.cupo_total_cuentas - usadas)
+
     def __str__(self):
-        return f"{self.nombre_despacho} ({self.codigo_referido})"
+        return f"{self.nombre_despacho} ({self.codigo_referido}) - Cupo: {self.cupo_total_cuentas}"
 
 
 class GestorEmpleado(models.Model):

@@ -1,0 +1,278 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asesor Fiscal IA Pre-Alta | AutonoTax</title>
+    <style>
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f1f5f9; margin: 0; padding: 20px; color: #1e293b; }
+        .container { max-width: 850px; margin: 0 auto; }
+
+        .top-bar {
+            background: #0f172a;
+            color: white;
+            padding: 18px 25px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 4px solid #10b981;
+        }
+        .top-bar img { height: 48px; background: white; padding: 5px 10px; border-radius: 6px; }
+        .btn-volver { background: #334155; color: white; padding: 8px 14px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: bold; }
+
+        /* Caja del Asesor IA */
+        .ia-chat-card {
+            background: white;
+            border-radius: 12px;
+            border: 1.5px solid #cbd5e1;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 540px;
+        }
+        .ia-chat-header {
+            background: #1e293b;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .ia-badge {
+            background: #10b981;
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+        .ia-chat-body {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .msg-ia, .msg-user {
+            max-width: 82%;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            line-height: 1.55;
+            white-space: pre-line;
+        }
+        .msg-ia {
+            background: white;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+        }
+        .msg-user {
+            background: #2563eb;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+        .ia-chat-footer {
+            padding: 14px;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            gap: 10px;
+        }
+        .ia-chat-footer input {
+            flex: 1;
+            padding: 12px 14px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .ia-chat-footer button {
+            background: #0f172a;
+            color: white;
+            border: none;
+            padding: 0 20px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .ia-chat-footer button:hover { background: #10b981; }
+
+        /* Barra inferior de acción hacia el Paso 1 */
+        .cta-alta-box {
+            margin-top: 20px;
+            background: #ecfdf5;
+            border: 1.5px solid #a7f3d0;
+            padding: 18px 24px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .btn-iniciar-pasos {
+            background: #10b981;
+            color: white;
+            padding: 12px 22px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+            box-shadow: 0 3px 8px rgba(16, 185, 129, 0.3);
+        }
+        .btn-iniciar-pasos:hover { background: #059669; }
+    </style>
+    <link rel="stylesheet" href="{% static 'CSS/mobile.css' %}?v=5">
+</head>
+<body>
+    <div class="container">
+        <div class="top-bar">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <img src="{% static 'images/autonotax.png' %}" alt="AutonoTax">
+                <div>
+                    <h2 style="margin: 0; font-size: 19px;">🤖 Asesor Fiscal IA Pre-Alta</h2>
+                    <small style="color: #94a3b8;">Diagnóstico gratuito de Tarifa Plana, Paro, IVA e IRPF</small>
+                </div>
+            </div>
+            <a href="/" class="btn-volver">← Volver al Inicio</a>
+        </div>
+
+        <div class="ia-chat-card">
+            <div class="ia-chat-header">
+                <strong style="font-size: 14px;">💬 Entrevista Fiscal Guiada (Motor Normativo AEAT / RETA)</strong>
+                <span class="ia-badge">100% Verificado en Python</span>
+            </div>
+
+            <div class="ia-chat-body" id="chat-mensajes">
+                <div class="msg-ia">
+                    👋 ¡Hola! Soy tu <strong>Asesor Fiscal IA de AutonoTax</strong>.
+
+                    Antes de iniciar el proceso oficial de alta en 5 pasos, voy a revisar tu situación para evitar errores graves ante Hacienda y la Seguridad Social (como perder la <strong>Tarifa Plana de 80 €</strong> o afectar una prestación por desempleo).
+
+                    Para empezar: <strong>¿has estado dado de alta como autónomo en España en los últimos 2 años?</strong>
+                </div>
+            </div>
+
+            <div class="ia-chat-footer">
+                <input type="text" id="input-chat-ia" placeholder="Escribe tu respuesta aquí..." onkeypress="if(event.key==='Enter'){ event.preventDefault(); enviarMensajeIA(); }">
+                <button type="button" id="btn-enviar-ia" onclick="enviarMensajeIA()">Enviar ➤</button>
+            </div>
+        </div>
+
+        <!-- Botón directo al Paso 1 cuando el usuario ya tenga su diagnóstico -->
+        <div class="cta-alta-box">
+            <div>
+                <strong style="color: #065f46; font-size: 15px;">¿Ya tienes claro tu régimen y bonificaciones con el Asesor IA?</strong><br>
+                <small style="color: #047857;">Comienza ahora tu tramitación guiada en 5 pasos sin errores.</small>
+            </div>
+            <a href="{% url 'asistente_alta' %}" class="btn-iniciar-pasos">⚡ Iniciar Alta en 5 Pasos (Paso 1) →</a>
+        </div>
+    </div>
+
+    <script>
+        let historialChatIA = [
+            {
+                role: "model",
+                text: "¡Hola! Soy tu Asesor Fiscal IA de AutonoTax. Antes de iniciar el proceso oficial de alta en 5 pasos, voy a revisar tu situación para evitar errores graves ante Hacienda y la Seguridad Social (como perder la Tarifa Plana de 80 € o afectar una prestación por desempleo). Para empezar: ¿has estado dado de alta como autónomo en España en los últimos 2 años?"
+            }
+        ];
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        async function enviarMensajeIA() {
+            const input = document.getElementById('input-chat-ia');
+            const btn = document.getElementById('btn-enviar-ia');
+            const contenedor = document.getElementById('chat-mensajes');
+            const texto = input.value.trim();
+
+            if (!texto) return;
+
+            const divUser = document.createElement('div');
+            divUser.className = 'msg-user';
+            divUser.innerText = texto;
+            contenedor.appendChild(divUser);
+
+            historialChatIA.push({ role: "user", text: texto });
+            input.value = '';
+            input.disabled = true;
+            btn.disabled = true;
+
+            const divCargando = document.createElement('div');
+            divCargando.className = 'msg-ia';
+            divCargando.style.color = '#64748b';
+            divCargando.innerText = '⏳ Analizando normativa AEAT y Seguridad Social...';
+            contenedor.appendChild(divCargando);
+            contenedor.scrollTop = contenedor.scrollHeight;
+
+            try {
+                const response = await fetch("{% url 'api_chat_asesor_alta' %}", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({ historial: historialChatIA })
+                });
+
+                const data = await response.json();
+                contenedor.removeChild(divCargando);
+
+                const divBot = document.createElement('div');
+                divBot.className = 'msg-ia';
+
+                if (data.ok) {
+                    divBot.innerText = data.respuesta;
+                    historialChatIA.push({ role: "model", text: data.respuesta });
+
+                    if (data.completado) {
+                        const divAccion = document.createElement('div');
+                        divAccion.style.marginTop = '12px';
+                        divAccion.innerHTML = `<a href="{% url 'revisar_borrador_alta' %}" class="btn-iniciar-pasos" style="display:inline-block; text-align:center;">✅ Revisar y Confirmar mi Borrador Oficial (Modelo 036 + RETA) →</a>`;
+                        contenedor.appendChild(divAccion);
+                    }
+                } 
+                
+                else {
+                    divBot.style.borderColor = '#ef4444';
+                    divBot.innerText = "⚠️ Error al consultar el motor fiscal: " + (data.error || "Inténtalo de nuevo.");
+                }
+                contenedor.appendChild(divBot);
+            } catch (err) {
+                contenedor.removeChild(divCargando);
+                const divErr = document.createElement('div');
+                divErr.className = 'msg-ia';
+                divErr.innerText = "⚠️ Error de conexión con el servidor.";
+                contenedor.appendChild(divErr);
+            } finally {
+                input.disabled = false;
+                btn.disabled = false;
+                input.focus();
+                contenedor.scrollTop = contenedor.scrollHeight;
+            }
+        }
+    </script>
+</body>
+</html>

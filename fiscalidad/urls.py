@@ -80,5 +80,10 @@ urlpatterns = [
     path('gestorias/asignar/<int:autonomo_id>/', views.asignar_cliente_a_gestor, name='asignar_cliente_a_gestor'),
     path('gestorias/recomendar/<int:autonomo_id>/', views.enviar_recomendacion_autonomo, name='enviar_recomendacion_autonomo'),
     path('gestorias/asesor/panel/', views.dashboard_asesor, name='dashboard_asesor'),
+    path('api/asesor-alta/', views.api_chat_asesor_alta, name='api_chat_asesor_alta'),
+    path('asesor-ia-alta/', views.asesor_ia_alta, name='asesor_ia_alta'),
+    path('asesor-ia-alta/', views.asesor_ia_alta, name='asesor_ia_alta'),
+    path('asesor-ia-alta/revisar/', views.revisar_borrador_alta, name='revisar_borrador_alta'),
+    path('api/asesor-alta/', views.api_chat_asesor_alta, name='api_chat_asesor_alta'),
 
     ]

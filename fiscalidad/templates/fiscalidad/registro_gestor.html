@@ -25,15 +25,19 @@
 </head>
 <body>
     <div class="reg-card">
+
         <div class="logo-box">
             <img src="{% static 'images/autonotax.png' %}" alt="AutonoTax Partners">
         </div>
+
         <h2>Registro de Despacho Colaborador</h2>
-        <p class="sub">Digitaliza a tus clientes autónomos con VERI*FACTU y gana un 30% recurrente por suscripción.</p>
+        
+        <p class="sub">Digitaliza a tus clientes autónomos con VERI*FACTU mediante paquetes flexibles a 17 €/cuenta con licencias gratuitas incluidas.</p>
 
         <div class="info-partner">
-            <strong>🤝 Ventajas para tu Gestoría:</strong> Acceso gratuito a tu Panel Multi-Cliente, descarga de libros contables y justificantes OCR listos para importar, y código exclusivo de despacho.
+            <strong>🤝 Ventajas de nuestros Paquetes para Despachos:</strong> Panel Multi-Cliente gratuito, descarga contable directa para a3ASESOR, Sage y ContaSOL, y cuentas gratuitas de regalo según el tamaño de tu paquete.
         </div>
+
 
         {% if error %}
             <div class="error-box">⚠️ {{ error }}</div>
@@ -58,11 +62,6 @@
                 <div class="form-group">
                     <label>Teléfono de Contacto *</label>
                     <input type="text" name="telefono" placeholder="Ej: 600123456" required>
-                </div>
-
-                <div class="form-group" style="grid-column: span 2;">
-                    <label>IBAN para liquidación mensual de comisiones (Opcional ahora)</label>
-                    <input type="text" name="iban_comisiones" placeholder="ES00 0000 0000 00 0000000000">
                 </div>
 
                 <div class="form-group">

@@ -35,7 +35,7 @@
         .btn-full {width: 100%; border: none; font-size: 16px; cursor: pointer;}
 
         /* Características (Pilares de Utilidad) */
-        .features { max-width: 1200px; margin: 100px auto; padding: 0 40px; text-align: center;}
+        .features { max-width: 1200px; margin: 30px auto; padding: 0 40px; text-align: center;}
         .features h2 { font-size: 32px; color: var(--primary); margin-bottom: 50px;}
         .grid-features { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 30px; }
         .f-card { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); text-align: left; border-top: 4px solid var(--accent); }
@@ -43,7 +43,7 @@
         .f-card p { color: #64748b; font-size: 15px; }
 
         /* Footer */
-        footer { text-align: center; padding: 20px; background: var(--primary); color: white; margin-top: 8px; font-size: 12px; }
+        footer {text-align: center; padding: 20px; background: var(--primary); color: white; font-size: 12px; }
     </style>
     <link rel="stylesheet" href="{% static 'CSS/mobile.css' %}">
 </head>
@@ -80,27 +80,6 @@
             <div class="imgpres01">
                 <img src="{% static 'images/index01.png' %}" alt="Persona feliz de ver cosas bien hechas">
             </div>
-                <!--<form method="POST" action="{% url 'registro_autonomo' %}">
-                {% csrf_token %}
-                <div class="form-group">
-                    <label>¿Qué necesitas primero?</label>
-                    <select name="interes_servicio" required>
-                        <option value="ALTA">Quiero realizar mi Alta de Autónomo Directa</option>
-                        <option value="FACTURA">Ya soy autónomo, busco facturación VERI*FACTU</option>
-                        <option value="DATAFONO">Me interesa usar mi móvil como Datáfono</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Nombre de Usuario comercial:</label>
-                    <input type="text" name="username" placeholder="Ej: carlos_diseno" required>
-                </div>
-                <div class="form-group">
-                    <label>Correo Electrónico:</label>
-                    <input type="email" name="email" placeholder="correo@ejemplo.com" required>
-                </div>
-                <button type="submit" class="btn btn-full">Solicitar Acceso y Registro</button>
-            </form>
-        -->
         </div>
     </header>
 
@@ -108,23 +87,32 @@
     <section class="features">
         <h2>Diseñado para la Máxima Utilidad Operativa</h2>
         <div class="grid-features">
+
             <div class="f-card">
                 <h3>⚖️ Certificado VERI*FACTU</h3>
                 <p>Cumple estrictamente con la Ley Antifraude española. Facturas emitidas con códigos QR y huellas digitales SHA-256 inalterables, listas para la sede electrónica de la AEAT.</p>
-            </div>
+            </div>            
+            
+            <!-- Contenedor centrado para el botón -->
             <div class="f-card" style="border-top-color: #3498db;">
                 <h3>⚡ Alta Express de Autónomos</h3>
                 <p>Olvídate de las gestorías tradicionales. Realiza tu tramitación de alta censal y conexión a la Seguridad Social de manera digitalizada y guiada en pocos minutos.</p>
-            
-                <!-- El template tag {% url 'asistente_alta' %} llamará de forma dinámica y segura a nuestra nueva ruta -->
-                <a href="{% url 'asistente_alta' %}" class="btn btn-success btn-lg font-weight-bold px-4 shadow-sm text-uppercase">
-                    <i class="fas fa-rocket mr-2"></i> alta como autonomo
-                </a>
+        
+                <div style="display: flex; flex-direction: column; gap: 10px; align-items: center; margin-top: 18px;">
+                    <a href="{% url 'asesor_ia_alta' %}" class="btn btn-primary btn-lg font-weight-bold px-4 shadow-sm" style="background: #0f172a; color: white; border: 2px solid #10b981; text-decoration: none; padding: 10px 18px; border-radius: 6px; font-weight: bold;">
+                        🤖 Consultar Asesor IA antes del Alta
+                    </a>
+                    <a href="{% url 'asistente_alta' %}" class="btn btn-success btn-lg font-weight-bold px-4 shadow-sm text-uppercase" style="display: inline-block;">
+                        <i class="fas fa-rocket mr-2"></i> alta como autonomo
+                    </a>
+                </div>
             </div>
+
             <div class="f-card" style="border-top-color: #9b59b6;">
                 <h3>💳 Tu Móvil es tu Datáfono</h3>
                 <p><strong>[Próximamente]</strong> Tecnología SoftPOS integrada. Cobra a tus clientes acercando su tarjeta de débito o crédito directamente a la parte trasera de tu smartphone.</p>
             </div>
+            
         </div>
     </section>
 
