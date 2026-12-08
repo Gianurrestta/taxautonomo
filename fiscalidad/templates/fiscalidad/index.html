@@ -6,12 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Autonotax</title>
     <style>
-        :root { --primary: #2c3e50; --accent: #2ecc71; --text: #333; --bg: #dde3e9;}
-        body { font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; padding: 0; color: var(--text); background: var(--bg); line-height: 1.8;}
+        :root { --primary: #2c3e50; --accent: #2ecc71; --text: #333; --bg: #9e9fa0;}
+        body {font-family: 'Segoe UI', system-ui, sans-serif; color: var(--text); background: var(--bg); line-height: 1.8;}
         
         /* Navbar */
-        .navbar {display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px 40px; background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.05); gap: 15px;}
-        .logo {display: flex; justify-content: center; align-items: center;}
+        .navbar { max-width:1200px; display: flex; flex-direction: column; justify-content: center; align-items: center; margin: 30px auto; text-align: center; padding:20px; background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.05); gap: 15px; border-radius:10px;}
+        .logo {display: flex; justify-content: center; align-items: center; }
         .logo img {height: 75px; width: auto; display: block;}
         .nav-links {display: flex; justify-content: center; align-items: center; gap: 50px; margin-top: 5px;}
         .nav-links .btn-login {display: inline-block; min-width: 250px; text-align: center; background: var(--accent); color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; margin-right: 0; transition: background 0.2s, transform 0.15s;}
@@ -21,11 +21,11 @@
         .btn:hover {background: #2ecc71; transform: translateY(-2px); border: 3px solid #3498db;}
 
         /* Hero Section */
-        
-        .hero-text h1 {font-size: 45px; color: var(--primary); margin-bottom: 20px; margin-top: 10px; text-align: center;}
+        .hero-text {max-width: 1400px; margin: 30px auto; text-align: center;}
+        .hero-text h1 {font-size: 45px; color: white; background: var(--primary); margin-bottom: 20px; margin-top: 10px; text-align: center; border-radius:10px;}
         
         /* Formulario de Captación */
-        .present {display: flex; justify-content: space-between; align-items: center; padding: 15px 40px; background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.05);}
+        .present {max-width: 1200px; display: flex; justify-content: space-between; padding: 15px 40px; background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin: 30px auto; text-align: center; border-radius: 10px;}
         .imgpres01 {flex-shrink: 0; display: flex; justify-content: center; align-items: center;}
         .present img {max-height: 480px; width: auto; max-width: 100%; object-fit: contain; display: block;}
         .cta-form h3 {margin-top: 0; color: var(--primary); font-size: 22px;}
@@ -35,21 +35,21 @@
         .btn-full {width: 100%; border: none; font-size: 16px; cursor: pointer;}
 
         /* Características (Pilares de Utilidad) */
-        .features { max-width: 1200px; margin: 30px auto; padding: 0 40px; text-align: center;}
-        .features h2 { font-size: 32px; color: var(--primary); margin-bottom: 50px;}
+        .features {max-width: 1200px; margin: 30px auto; text-align: center;}
+        .features h2 { font-size: 32px; color: var(--primary); margin-bottom: 50px; padding-top 25px;}
         .grid-features { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 30px; }
         .f-card { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); text-align: left; border-top: 4px solid var(--accent); }
         .f-card h3 { color: var(--primary); margin-top: 0; }
         .f-card p { color: #64748b; font-size: 15px; }
 
         /* Footer */
-        footer {text-align: center; padding: 20px; background: var(--primary); color: white; font-size: 12px; }
+        footer {text-align: center; padding: 20px; background: var(--primary); color: white; font-size: 12px; max-width:1200px; margin-top: 20px; border-radius: 10px;}
     </style>
     <link rel="stylesheet" href="{% static 'CSS/mobile.css' %}">
 </head>
 <body>
     <header>
-
+ 
     <!-- Menú Superior -->
         <nav class="navbar">
             <div class="logo">
@@ -114,12 +114,13 @@
             </div>
             
         </div>
+        <footer>
+        <p>&copy; 2026 Plataforma de Autónomos Homologada. Cumplimiento regulatorio estricto AEAT.</p>
+            <p style: "margin-top: 0px;">Plataforma creada por <b>GIAN CARLO URRESTTA</b></p>
+        </footer>
     </section>
 
-    <footer>
-        <p>&copy; 2026 Plataforma de Autónomos Homologada. Cumplimiento regulatorio estricto AEAT.</p>
-        <p style: "margin-top: 0px;">Plataforma creada por <b>GIAN CARLO URRESTTA</b></p>
-    </footer>
+    
 
 </body>
 </html>

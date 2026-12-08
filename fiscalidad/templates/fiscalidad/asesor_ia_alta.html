@@ -6,139 +6,43 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Asesor Fiscal IA Pre-Alta | AutonoTax</title>
     <style>
-        body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f1f5f9; margin: 0; padding: 20px; color: #1e293b; }
-        .container { max-width: 850px; margin: 0 auto; }
-
-        .top-bar {
-            background: #0f172a;
-            color: white;
-            padding: 18px 25px;
-            border-radius: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            border-bottom: 4px solid #10b981;
-        }
+        body {font-family: 'Segoe UI', system-ui, sans-serif; background: #f1f5f9; margin: 0; padding: 20px; color: #1e293b;}
+        .container {max-width: 1200px; margin: 0 auto;}
+        .logo {display: flex; justify-content: center; align-items: center; margin-bottom: 20px;}
+        .logo img {height: 75px; width: auto; display: block;}
+        .top-bar {background: #0f172a; color: white; padding: 18px 25px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 4px solid #10b981;}
         .top-bar img { height: 48px; background: white; padding: 5px 10px; border-radius: 6px; }
         .btn-volver { background: #334155; color: white; padding: 8px 14px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: bold; }
 
         /* Caja del Asesor IA */
-        .ia-chat-card {
-            background: white;
-            border-radius: 12px;
-            border: 1.5px solid #cbd5e1;
-            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            height: 540px;
-        }
-        .ia-chat-header {
-            background: #1e293b;
-            color: white;
-            padding: 15px 20px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-        .ia-badge {
-            background: #10b981;
-            color: white;
-            font-size: 11px;
-            font-weight: bold;
-            padding: 4px 10px;
-            border-radius: 12px;
-        }
-        .ia-chat-body {
-            flex: 1;
-            padding: 20px;
-            overflow-y: auto;
-            background: #f8fafc;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-        .msg-ia, .msg-user {
-            max-width: 82%;
-            padding: 12px 16px;
-            border-radius: 10px;
-            font-size: 14px;
-            line-height: 1.55;
-            white-space: pre-line;
-        }
-        .msg-ia {
-            background: white;
-            color: #1e293b;
-            border: 1px solid #cbd5e1;
-            align-self: flex-start;
-            border-bottom-left-radius: 2px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.04);
-        }
-        .msg-user {
-            background: #2563eb;
-            color: white;
-            align-self: flex-end;
-            border-bottom-right-radius: 2px;
-        }
-        .ia-chat-footer {
-            padding: 14px;
-            background: white;
-            border-top: 1px solid #e2e8f0;
-            display: flex;
-            gap: 10px;
-        }
-        .ia-chat-footer input {
-            flex: 1;
-            padding: 12px 14px;
-            border: 1.5px solid #cbd5e1;
-            border-radius: 6px;
-            font-size: 14px;
-        }
-        .ia-chat-footer button {
-            background: #0f172a;
-            color: white;
-            border: none;
-            padding: 0 20px;
-            border-radius: 6px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
+        .ia-chat-card {background: white; border-radius: 12px; border: 1.5px solid #cbd5e1; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12); overflow: hidden; display: flex; flex-direction: column; height: 540px;}
+        .ia-chat-header {background: #1e293b; color: white; padding: 15px 20px; display: flex; align-items: center; justify-content: space-between;}
+        .ia-badge {background: #10b981; color: white; font-size: 11px; font-weight: bold; padding: 4px 10px; border-radius: 12px;}
+        .ia-chat-body {flex: 1; padding: 20px; overflow-y: auto; background: #f8fafc; display: flex; flex-direction: column; gap: 12px;}
+        .msg-ia, .msg-user {max-width: 82%; padding: 12px 16px; border-radius: 10px; font-size: 14px; line-height: 1.55; white-space: pre-line;}
+        .msg-ia {background: white; color: #1e293b; border: 1px solid #cbd5e1; align-self: flex-start; border-bottom-left-radius: 2px; box-shadow: 0 2px 5px rgba(0,0,0,0.04);}
+        .msg-user {background: #2563eb; color: white; align-self: flex-end; border-bottom-right-radius: 2px;}
+        .ia-chat-footer {padding: 14px; background: white; border-top: 1px solid #e2e8f0; display: flex; gap: 10px;}
+        .ia-chat-footer input {flex: 1; padding: 12px 14px; border: 1.5px solid #cbd5e1; border-radius: 6px; font-size: 14px;}
+        .ia-chat-footer button {background: #0f172a; color: white; border: none; padding: 0 20px; border-radius: 6px; font-weight: bold; cursor: pointer; transition: background 0.2s;}
         .ia-chat-footer button:hover { background: #10b981; }
 
         /* Barra inferior de acción hacia el Paso 1 */
-        .cta-alta-box {
-            margin-top: 20px;
-            background: #ecfdf5;
-            border: 1.5px solid #a7f3d0;
-            padding: 18px 24px;
-            border-radius: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-        .btn-iniciar-pasos {
-            background: #10b981;
-            color: white;
-            padding: 12px 22px;
-            border-radius: 6px;
-            text-decoration: none;
-            font-weight: bold;
-            font-size: 14px;
-            box-shadow: 0 3px 8px rgba(16, 185, 129, 0.3);
-        }
+        .cta-alta-box {margin-top: 20px; background: #ecfdf5; border: 1.5px solid #a7f3d0; padding: 18px 24px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;}
+        .btn-iniciar-pasos {background: #10b981; color: white; padding: 12px 22px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 14px; box-shadow: 0 3px 8px rgba(16, 185, 129, 0.3);}
         .btn-iniciar-pasos:hover { background: #059669; }
+        footer {text-align: center; padding: 20px; background: #2c3e50; color: white; margin-top: 8px; font-size: 12px; border-radius: 10px;}
     </style>
     <link rel="stylesheet" href="{% static 'CSS/mobile.css' %}?v=5">
 </head>
 <body>
     <div class="container">
+        <div class="logo">
+            <img src="{% static 'images/autonotax.png' %}" alt="Logo Plataforma Autónomos">
+        </div>
         <div class="top-bar">
             <div style="display: flex; align-items: center; gap: 15px;">
-                <img src="{% static 'images/autonotax.png' %}" alt="AutonoTax">
+                
                 <div>
                     <h2 style="margin: 0; font-size: 19px;">🤖 Asesor Fiscal IA Pre-Alta</h2>
                     <small style="color: #94a3b8;">Diagnóstico gratuito de Tarifa Plana, Paro, IVA e IRPF</small>
@@ -177,6 +81,10 @@
             </div>
             <a href="{% url 'asistente_alta' %}" class="btn-iniciar-pasos">⚡ Iniciar Alta en 5 Pasos (Paso 1) →</a>
         </div>
+        <footer>
+        <p>&copy; 2026 Plataforma de Autónomos Homologada. Cumplimiento regulatorio estricto AEAT.</p>
+            <p style: "margin-top: 0px;">Plataforma creada por <b>GIAN CARLO URRESTTA</b></p>
+        </footer>
     </div>
 
     <script>
